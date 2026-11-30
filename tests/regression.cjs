@@ -9,7 +9,7 @@ function app(){
   const dom=new JSDOM(html,{runScripts:'outside-only',url:'http://localhost/'});
   dom.window.JSZip=JSZip;
   const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-  dom.window.eval(source+`\nwindow.api={get state(){return state},parseWorkbook,patchWorkbook,makeDemoXlsx,cellFillHex,readStyles,readTheme,repairSpreadsheetNamespaces,populateFilters,filterState,accountMatchesFilters,changeStatus,readStatusPalette,statusFromCell,tint};`);
+  dom.window.eval(source+`\nwindow.api={get state(){return state},parseWorkbook,patchWorkbook,makeDemoXlsx,cellFillHex,readStyles,readTheme,repairSpreadsheetNamespaces,populateFilters,filterState,accountMatchesFilters,changeStatus,readStatusPalette,statusFromCell,tint,postcodeMatches,runSearch,buildSearchIndex,getVisibleAccounts,initPanels,setPanel};`);
   return dom;
 }
 async function load(dom,buffer){
@@ -24,6 +24,46 @@ function normalizedXml(dom,text){
   return d;
 }
 function xml(dom,doc){return new dom.window.XMLSerializer().serializeToString(doc)}
+test('postcode prefix excludes matches in names, street numbers and middle of postcodes',async()=>{
+  const dom=app(),api=await load(dom,await dom.window.api.makeDemoXlsx()),d=dom.window.document;
+  const plzs=['15344','15999','10115','01587','99999',''];
+  api.state.accounts.forEach((a,i)=>{a.plz=plzs[i];a.name=i===0?'Nord GmbH':'Firma 15';a.street='Straße 15'});
+  api.populateFilters();api.buildSearchIndex();
+  const prefix=d.getElementById('postcodeInput');
+  prefix.value='15';api.runSearch();
+  assert.deepEqual(Array.from(api.getVisibleAccounts(),a=>a.plz),['15344','15999']);
+  assert.equal(d.getElementById('searchMeta').textContent,'2 von 6 Accounts');
+  d.getElementById('searchInput').value='Nord';api.runSearch();
+  assert.deepEqual(Array.from(api.getVisibleAccounts(),a=>a.plz),['15344']);
+  d.getElementById('searchClear').click();assert.equal(prefix.value,'15');assert.equal(api.getVisibleAccounts().length,2);
+  const status=d.getElementById('fStatus');[...status.options].forEach(o=>o.selected=o.value===api.state.accounts[0].status);
+  api.runSearch();assert.equal(api.getVisibleAccounts().length,1);
+  d.getElementById('reset').click();assert.equal(prefix.value,'');assert.equal(api.getVisibleAccounts().length,6);
+  for(const [value,expected] of [['01',1],['15344',1],['153445',0],['15x',0],[' 15 ',2],['',6]]){
+    prefix.value=value;api.runSearch();assert.equal(api.getVisibleAccounts().length,expected,value);
+  }
+  prefix.value='15x';api.runSearch();assert.equal(prefix.getAttribute('aria-invalid'),'true');
+  d.getElementById('postcodeClear').click();assert.equal(prefix.getAttribute('aria-invalid'),'false');
+  assert.equal(d.getElementById('mapSummary'),null);assert.equal(d.getElementById('boundaryStatus'),null);
+  dom.window.close();
+});
+
+test('compact panels start collapsed, retain filters and remain keyboard accessible',()=>{
+  const dom=app(),api=dom.window.api,d=dom.window.document;
+  let onChange;const media={matches:true,addEventListener:(_,cb)=>{onChange=cb}};
+  d.getElementById("workbench").classList.remove("hidden");dom.window.matchMedia=()=>media;api.initPanels();
+  assert.equal(d.getElementById('filtersPanel').hidden,true);assert.equal(d.getElementById('logPanel').hidden,true);
+  d.getElementById('toggleFilters').click();assert.equal(d.getElementById('filtersPanel').hidden,false);
+  d.getElementById('postcodeInput').value='15';
+  d.getElementById('toggleLog').click();assert.equal(d.getElementById('filtersPanel').hidden,true);assert.equal(d.getElementById('logPanel').hidden,false);
+  d.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape'}));
+  assert.equal(d.getElementById('logPanel').hidden,true);assert.equal(d.activeElement.id,'toggleLog');
+  media.matches=false;onChange();assert.equal(d.getElementById('filtersPanel').hidden,false);
+  assert.equal(d.getElementById('postcodeInput').value,'15');
+  d.getElementById('toggleLog').click();assert.equal(d.getElementById('filtersPanel').hidden,false);assert.equal(d.getElementById('logPanel').hidden,false);
+  d.getElementById('closeFilters').click();assert.equal(d.activeElement.id,'toggleFilters');
+  dom.window.close();
+});
 async function compareUntouched(dom,api,out,allowed){
   for(const name of Object.keys(api.state.zip.files).filter(n=>!api.state.zip.files[n].dir)){
     if(allowed.includes(name))continue;

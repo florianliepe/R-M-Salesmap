@@ -29,6 +29,10 @@ Regressionstests: `npm ci` und `npm test`. Browser-Schritte, Originaldatei-Vergl
 
 ## Export und Mehrfachauswahl
 
+Die linke Filterleiste lässt sich über `Filter` ein-/ausklappen. Bei höchstens 1100 Pixel Breite oder 700 Pixel Höhe startet sie geschlossen; geöffnete Bereiche liegen dann über der Karte und sind separat scrollbar. `Änderungen & Hinweise` öffnet das Change Log mit Rückgängig sowie die nicht zuordenbaren Accounts. Die rechte Spalte ist zunächst geschlossen. Escape schließt den geöffneten Bereich. Die Statistikbox und der technische Hinweis zu Bundesländergrenzen sind von der Karte entfernt; die Grenzen selbst bleiben sichtbar.
+
+`PLZ beginnt mit` ist eine separate Suche mit 1–5 Ziffern: `15` findet ausschließlich Postleitzahlen wie `15344` oder `15999`, nicht `10115` oder eine Hausnummer 15. `01` erhält die führende Null. Die PLZ-Suche wird mit Textsuche und Kategorien per UND kombiniert. Ungültige Eingaben zeigen eine Meldung und keine Treffer. Jedes Suchfeld kann einzeln geleert werden; `Filter zurücksetzen` leert beide.
+
 Der Standardexport erhält die Excel-Struktur und ändert nur bewusst bearbeitete Statusfarben. Bekannte XML-Namensraumfehler älterer Exporte werden repariert. GPS-Spalten werden nur bei aktivierter Option ergänzt/aktualisiert; Kartenpositionen lassen sich unabhängig davon als JSON-Cache sichern.
 
 Filter bieten Checkboxen mit `Alle` und `Keine`. Keine Auswahl bedeutet null Treffer. Innerhalb eines Filters gilt ODER, zwischen Filtern und Suche UND. Nicht passende Marker sind standardmäßig vollständig ausgeblendet.

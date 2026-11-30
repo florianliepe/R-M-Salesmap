@@ -1,5 +1,19 @@
 # Export- und Filterpruefung
 
+## Ergänzung am 29.11.2026: kompakte Ansicht und PLZ-Präfix
+
+Sieben automatisierte Regressionstests bestanden. Die neuen Tests prüfen Präfix statt Teiltreffer, Firmen-/Hausnummern als Negativfälle, führende Nullen, volle fünfstellige PLZ, ungültige Eingaben, Kombination mit Text- und Statusfilter sowie unabhängiges Leeren und Reset. Außerdem geprüft: Panel-Startzustand, Größenwechsel, Erhalt der Eingaben, gegenseitiges Schließen auf kleinen Ansichten und Fokus nach Escape/Schließen.
+
+Browserprüfung mit dem Browser-Plugin bei 1024×600, 390×844 und 1440×900:
+
+- Kleine Ansicht startet mit geschlossenen Seitenbereichen, Karte bleibt bildschirmfüllend unter der Kopfzeile. Kopfzeile und geöffnete Filter überlappen sich nicht; kein horizontaler Seitenüberlauf.
+- Große Ansicht: Karte ist mit linker Leiste 1160 Pixel breit, nach Einklappen 1440 Pixel. Rechts zunächst keine reservierte Leerfläche.
+- Originaldatei: `15` ergibt 62 von 1802 Accounts und 62 sichtbare Marker; Dashboard ebenfalls 62 Accounts.
+- Demo: `01` ergibt einen Treffer. Statusänderung und Rückgängig über `Änderungen & Hinweise` stellen die ursprüngliche grüne Fahne wieder her; Excel-Download funktioniert.
+- Statistikbox und technischer Grenzen-Hinweis entfernt, geografische Grenzen unverändert.
+
+Die Browserprüfung wurde lokal auf dem PR-Stand durchgeführt. Ein Merge/Deployment ist ein separater Schritt.
+
 ## Automatisiert
 
 Die App selbst benoetigt weiterhin keinen Build. Node.js und die Dev-Abhaengigkeiten dienen nur den Tests:

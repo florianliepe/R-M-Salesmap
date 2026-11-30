@@ -34,6 +34,10 @@ Bestehende Tabellen- und Filterbereiche werden bei dieser optionalen Erweiterung
 
 ## Frontend
 
+Die Karte erhält auf kleinen Bildschirmen Vorrang: linke Filterleiste über Button ein-/ausklappbar, unter 1101 Pixel Breite oder 701 Pixel Höhe zunächst geschlossen. Change Log und nicht zuordenbare Accounts sind über `Änderungen & Hinweise` erreichbar, ohne dauerhaft eine rechte Spalte zu reservieren. Statistikbox und technischer Grenzen-Hinweis werden nicht mehr auf der Karte angezeigt.
+
+Das separate Feld `PLZ beginnt mit` filtert ausschließlich den PLZ-Anfang (1–5 Ziffern, führende Nullen erhalten). Es wirkt zusammen mit Textsuche und Kategorien per UND auf Karte und Dashboard. Klappen, Ansichtswechsel und Größenwechsel dürfen die Filterwerte nicht verändern.
+
 Die App priorisiert stabile Bedienung: klare Karten-/Dashboard-Tabs, Such- und Filterzustand uebergreifend, sichtbare Standortqualitaet, Cache-Aktionen im Standortbereich und zoomstabile Fahnenanker.
 
 ## Abnahmekriterien der Export-/Filterkorrektur
